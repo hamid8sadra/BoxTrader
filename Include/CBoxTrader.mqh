@@ -16,24 +16,35 @@
 //+------------------------------------------------------------------+
 //| Data structures                                                   |
 //+------------------------------------------------------------------+
+/*
+i changed following structs, modify the rest of class:
+note:
+effective positions_distance_points = int(positions_distance_points * (positions_distance_slope**(number_of_positions-1)))
+effective lot = (lot * (lot_slope**(number_of_positions-1)))
 
+positions_distance_slope can result in invalid (too close) levels. like positions_distance_slope=0.3 and
+number_of_positions = 20 place valid levels and ignore the rest of them without error
+lot_slope can resault in invalid (too small) lots, like lot_slope=0.3 and
+number_of_positions = 20 place valid levels and ignore the rest of them without error
+*/
 struct SBoxLevel
 {
    double price;
    ulong  order_ticket;
    ulong  position_id;
    double profit;
+   string position_type; // BUY,SELL
 };
 
 struct SBoxData
 {
-   datetime created_time;
-   datetime open_time;
+   datetime created_time; // same as open time
    datetime close_time;
 
    string   symbol;
    double   lot;
-   string   note;
+   string   filters_names; // seprated by comma, default ""
+   string   filters_values; // seprated by comma, default ""
 
    double   ask;
    double   bid;
@@ -45,11 +56,15 @@ struct SBoxData
    int      number_of_positions;
    int      first_start_points;
 
+   double positions_distance_slope; // default 1, positions_distance_points get closer or farther on higher/lower levels
+   double lot_slope; // default 1, lot get shrink or expand on higher/lower levels
+
    SBoxLevel buy[];
    SBoxLevel sell[];
 
    double   box_profit;
 };
+
 
 //+------------------------------------------------------------------+
 //| CBoxTrader                                                        |
